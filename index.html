@@ -204,14 +204,76 @@
             opacity: 0;
         }
 
-        /* Cambia a la imagen trasera al pasar el mouse en PC */
+        /* Estado manual cuando el usuario selecciona "Atrás" en las miniaturas */
+        .imagen-wrapper.mostrar-atras img.adelante {
+            opacity: 0;
+        }
+        .imagen-wrapper.mostrar-atras img.atras {
+            opacity: 1;
+        }
+
+        /* Cambia a la imagen trasera al pasar el mouse en PC (si no está bloqueada en atrás) */
         @media (hover: hover) {
-            .producto-card:hover .imagen-wrapper img.adelante {
+            .imagen-wrapper:not(.mostrar-atras):hover img.adelante {
                 opacity: 0;
             }
-            .producto-card:hover .imagen-wrapper img.atras {
+            .imagen-wrapper:not(.mostrar-atras):hover img.atras {
                 opacity: 1;
             }
+        }
+
+        /* --- MINIATURAS COMPACTAS DE PREVISUALIZACIÓN --- */
+        .miniaturas-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            background-color: #0c0c0c;
+            border-top: 1px solid #1e1e22;
+        }
+
+        .miniatura-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #161619;
+            border: 1px solid #2b2b30;
+            border-radius: 6px;
+            padding: 3px 8px 3px 4px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .miniatura-btn:hover {
+            border-color: #52525b;
+        }
+
+        .miniatura-btn.activa {
+            border-color: var(--rojo-primario);
+            background-color: rgba(220, 38, 38, 0.14);
+        }
+
+        .miniatura-btn img {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+            background-color: #050505;
+            border-radius: 3px;
+            display: block;
+        }
+
+        .miniatura-btn span {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--texto-gris);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            line-height: 1;
+        }
+
+        .miniatura-btn.activa span {
+            color: var(--texto-blanco);
         }
 
         /* --- INFORMACIÓN DE LA CAMISETA --- */
@@ -391,10 +453,21 @@
 
             card.innerHTML = `
                 ${badge}
-                <div class="imagen-wrapper" data-fancybox="${item.id}" data-src="${frenteEscapado}">
+                <div class="imagen-wrapper" id="wrapper-${item.id}">
                     <img src="${frenteEscapado}" alt="${item.nombre} Frente" class="adelante" loading="lazy">
                     <img src="${atrasEscapado}" alt="${item.nombre} Atras" class="atras" loading="lazy">
-                    <a href="${atrasEscapado}" data-fancybox="${item.id}" style="display:none;"></a>
+                    <a href="${frenteEscapado}" data-fancybox="${item.id}" data-caption="${item.nombre} - Frente" class="link-frente" style="display:none;"></a>
+                    <a href="${atrasEscapado}" data-fancybox="${item.id}" data-caption="${item.nombre} - Atrás" class="link-atras" style="display:none;"></a>
+                </div>
+                <div class="miniaturas-bar">
+                    <button type="button" class="miniatura-btn activa" data-vista="frente" aria-label="Ver frente de ${item.nombre}">
+                        <img src="${frenteEscapado}" alt="Miniatura frente" loading="lazy">
+                        <span>Frente</span>
+                    </button>
+                    <button type="button" class="miniatura-btn" data-vista="atras" aria-label="Ver atrás de ${item.nombre}">
+                        <img src="${atrasEscapado}" alt="Miniatura atrás" loading="lazy">
+                        <span>Atrás</span>
+                    </button>
                 </div>
                 <div class="info-wrapper">
                     <h2 class="titulo-producto">${item.nombre}</h2>
@@ -402,6 +475,33 @@
                     <a href="https://wa.me/50663981769?text=Hola!%20Me%20interesa%20la%20camiseta%20de%20${encodeURIComponent(item.nombre)}" target="_blank" rel="noopener" class="btn-ordenar">Pedir ya</a>
                 </div>
             `;
+
+            const wrapper = card.querySelector('.imagen-wrapper');
+            const btnFrente = card.querySelector('[data-vista="frente"]');
+            const btnAtras = card.querySelector('[data-vista="atras"]');
+            const linkFrente = card.querySelector('.link-frente');
+            const linkAtras = card.querySelector('.link-atras');
+
+            btnFrente.addEventListener('click', () => {
+                wrapper.classList.remove('mostrar-atras');
+                btnFrente.classList.add('activa');
+                btnAtras.classList.remove('activa');
+            });
+
+            btnAtras.addEventListener('click', () => {
+                wrapper.classList.add('mostrar-atras');
+                btnAtras.classList.add('activa');
+                btnFrente.classList.remove('activa');
+            });
+
+            wrapper.addEventListener('click', () => {
+                if (wrapper.classList.contains('mostrar-atras')) {
+                    linkAtras.click();
+                } else {
+                    linkFrente.click();
+                }
+            });
+
             catalogo.appendChild(card);
         });
 
