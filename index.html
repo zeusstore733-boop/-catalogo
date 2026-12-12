@@ -89,17 +89,31 @@
             position: relative;
         }
 
+        .logo-container::before {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.42) 0%, rgba(239, 68, 68, 0.16) 45%, transparent 72%);
+            filter: blur(16px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
         .logo-img {
+            position: relative;
+            z-index: 1;
             max-width: 195px;
             height: auto;
             object-fit: contain;
-            filter: drop-shadow(0 0 18px rgba(220, 38, 38, 0.55)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+            filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.7)) drop-shadow(0 0 26px rgba(220, 38, 38, 0.55));
             transition: transform 0.3s ease, filter 0.3s ease;
         }
 
         .logo-img:hover {
             transform: scale(1.03);
-            filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.72)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8));
+            filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.9)) drop-shadow(0 0 32px rgba(220, 38, 38, 0.72));
         }
 
         /* BARRA DE REDES SOCIALES Y WHATSAPP */
@@ -198,6 +212,8 @@
             background: radial-gradient(circle at center, #141417 0%, #070708 100%);
             cursor: zoom-in;
             padding: 12px;
+            touch-action: pan-y;
+            user-select: none;
         }
 
         .imagen-wrapper img {
@@ -209,6 +225,7 @@
             left: 0;
             transition: opacity 0.28s ease-in-out, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: opacity, transform;
+            pointer-events: none;
         }
 
         .imagen-wrapper img.atras {
@@ -383,7 +400,7 @@
             </a>
         </div>
 
-        <p>Toca Frente o Atrás para cambiar de vista · Toca la camisa para ampliar</p>
+        <p>Toca Frente o Atrás o desliza la camisa para cambiar de vista · Toca para ampliar</p>
     </header>
 
     <main class="catalogo-container" id="catalogo"></main>
@@ -498,19 +515,77 @@
             const linkFrente = card.querySelector('.link-frente');
             const linkAtras = card.querySelector('.link-atras');
 
-            btnFrente.addEventListener('click', () => {
-                wrapper.classList.remove('mostrar-atras');
-                btnFrente.classList.add('activa');
-                btnAtras.classList.remove('activa');
+            function seleccionarVista(vista) {
+                if (vista === 'atras') {
+                    wrapper.classList.add('mostrar-atras');
+                    btnAtras.classList.add('activa');
+                    btnFrente.classList.remove('activa');
+                } else {
+                    wrapper.classList.remove('mostrar-atras');
+                    btnFrente.classList.add('activa');
+                    btnAtras.classList.remove('activa');
+                }
+            }
+
+            btnFrente.addEventListener('click', () => seleccionarVista('frente'));
+            btnAtras.addEventListener('click', () => seleccionarVista('atras'));
+
+            // Soporte para deslizar con dedo (touch) o arrastrar con mouse (pointer/mouse)
+            let startX = 0;
+            let startY = 0;
+            let isDragging = false;
+            let didSwipe = false;
+            const swipeThreshold = 35;
+
+            wrapper.addEventListener('touchstart', (e) => {
+                if (!e.touches.length) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                didSwipe = false;
+            }, { passive: true });
+
+            wrapper.addEventListener('touchmove', (e) => {
+                if (!e.touches.length) return;
+                const diffX = e.touches[0].clientX - startX;
+                const diffY = e.touches[0].clientY - startY;
+                if (Math.abs(diffX) > swipeThreshold && Math.abs(diffX) > Math.abs(diffY) && !didSwipe) {
+                    didSwipe = true;
+                    const estaAtras = wrapper.classList.contains('mostrar-atras');
+                    seleccionarVista(estaAtras ? 'frente' : 'atras');
+                }
+            }, { passive: true });
+
+            wrapper.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                startX = e.clientX;
+                startY = e.clientY;
+                isDragging = true;
+                didSwipe = false;
             });
 
-            btnAtras.addEventListener('click', () => {
-                wrapper.classList.add('mostrar-atras');
-                btnAtras.classList.add('activa');
-                btnFrente.classList.remove('activa');
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const diffX = e.clientX - startX;
+                const diffY = e.clientY - startY;
+                if (Math.abs(diffX) > swipeThreshold && Math.abs(diffX) > Math.abs(diffY) && !didSwipe) {
+                    didSwipe = true;
+                    const estaAtras = wrapper.classList.contains('mostrar-atras');
+                    seleccionarVista(estaAtras ? 'frente' : 'atras');
+                }
             });
 
-            wrapper.addEventListener('click', () => {
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            // Al tocar/hacer clic sin deslizar: abre Fancybox en la foto que se está viendo actualmente
+            wrapper.addEventListener('click', (e) => {
+                if (didSwipe) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    didSwipe = false;
+                    return;
+                }
                 if (wrapper.classList.contains('mostrar-atras')) {
                     linkAtras.click();
                 } else {
