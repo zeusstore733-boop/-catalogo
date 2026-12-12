@@ -58,24 +58,21 @@
 
         body {
             background-color: var(--bg-principal);
-            background-image: radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.08) 0%, transparent 55%);
+            background-image: radial-gradient(circle at 50% 4%, rgba(220, 38, 38, 0.14) 0%, transparent 45%);
             color: var(--texto-blanco);
             padding: 20px;
             line-height: 1.5;
             min-height: 100vh;
         }
 
-        /* --- HEADER Y LOGO --- */
+        /* --- HEADER SIN MARCO --- */
         header {
             text-align: center;
-            margin-bottom: 34px;
-            padding: 28px 20px;
-            background: linear-gradient(180deg, rgba(24, 24, 27, 0.9) 0%, rgba(12, 12, 14, 0.95) 100%);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+            margin-bottom: 32px;
+            padding: 18px 16px 8px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -89,18 +86,20 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            position: relative;
         }
 
         .logo-img {
-            max-width: 190px;
+            max-width: 195px;
             height: auto;
             object-fit: contain;
-            filter: drop-shadow(0 6px 16px rgba(220, 38, 38, 0.35));
-            transition: transform 0.3s ease;
+            filter: drop-shadow(0 0 18px rgba(220, 38, 38, 0.55)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+            transition: transform 0.3s ease, filter 0.3s ease;
         }
 
         .logo-img:hover {
             transform: scale(1.03);
+            filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.72)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8));
         }
 
         /* BARRA DE REDES SOCIALES Y WHATSAPP */
@@ -135,8 +134,8 @@
         .social-link:hover, .social-link:active {
             transform: translateY(-3px) scale(1.06);
             border-color: var(--rojo-primario);
-            background-color: rgba(220, 38, 38, 0.12);
-            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.3);
+            background-color: rgba(220, 38, 38, 0.14);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.32);
         }
 
         header p {
@@ -349,8 +348,8 @@
 
         @media (max-width: 480px) {
             body { padding: 12px; }
-            header { padding: 20px 14px; gap: 12px; border-radius: 16px; margin-bottom: 24px; }
-            .logo-img { max-width: 150px; }
+            header { padding: 14px 10px 6px; gap: 12px; margin-bottom: 22px; }
+            .logo-img { max-width: 155px; }
             .social-bar { gap: 12px; }
             .social-link { width: 40px; height: 40px; padding: 7px; }
             .catalogo-container { grid-template-columns: 1fr; gap: 18px; }
